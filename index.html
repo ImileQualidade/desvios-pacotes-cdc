@@ -49,6 +49,20 @@
         <div class="chart" id="grafico" role="list" aria-label="Quantidade de desvios por dia"></div>
       </section>
 
+      <section class="panel" id="lista-publica" aria-labelledby="titulo-lista-publica" hidden>
+        <div class="section-head">
+          <h2 class="accent-title" id="titulo-lista-publica" data-i18n="tituloListaPublica">Lista de desvios por dia</h2>
+          <button type="button" class="btn primary" id="csv-publico" data-i18n="baixarCsv">Baixar CSV</button>
+        </div>
+        <div class="scroll-table public-table">
+          <table>
+            <thead><tr id="cabecalho-publico"></tr></thead>
+            <tbody id="linhas-publicas"></tbody>
+            <tfoot><tr id="totais-publicos"></tr></tfoot>
+          </table>
+        </div>
+      </section>
+
       <section class="panel details" id="detalhes" aria-labelledby="titulo-lista">
         <div class="section-head">
           <div>

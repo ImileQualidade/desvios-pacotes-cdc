@@ -16,6 +16,7 @@ let semana;
 let sentido = "";
 let pagina = 1;
 let filtrados = [];
+let exportacaoPublica = [];
 
 try {
   if (localStorage.getItem(CHAVE_IDIOMA) === "zh-CN") idioma = "zh-CN";
@@ -51,7 +52,7 @@ function aplicarIdioma() {
     atualizarControlesSemana();
     renderizarCartoes();
     renderizarGrafico();
-    if (!publico) renderizarLista();
+    renderizarTabela();
   } else if (!dados?.resumo?.length) {
     porId("status").textContent = traduzir("semDados");
     porId("status").classList.add("error");
@@ -98,7 +99,7 @@ function mudarSentido(novo) {
   porId("sentido").value = sentido;
   renderizarCartoes();
   renderizarGrafico();
-  if (!publico) renderizarLista();
+  renderizarTabela();
 }
 
 function renderizarCartoes() {
@@ -107,7 +108,7 @@ function renderizarCartoes() {
     const cartao = texto("button", "", "card");
     cartao.type = "button";
     cartao.setAttribute("aria-pressed", String(sentido === codigo));
-    cartao.setAttribute("aria-controls", publico ? "grafico" : "detalhes");
+    cartao.setAttribute("aria-controls", publico ? "grafico lista-publica" : "detalhes");
 
     const metrica = texto("span", "", "card-metric");
     metrica.append(texto("strong", numero.format(linha.desvios), "card-number"),
@@ -138,10 +139,8 @@ function renderizarGrafico() {
     valores.set(item.dia, (valores.get(item.dia) || 0) + item.quantidade);
   }
   const escala = Math.max(1, ...valores.values()) * 1.12;
-  const dia = new Date(semana.inicio + "T00:00:00Z");
   const barras = [];
-  for (let i = 0; i < 7; i++) {
-    const iso = dia.toISOString().slice(0, 10);
+  for (const iso of diasDaSemana()) {
     const total = valores.get(iso) || 0;
     const barra = texto("div", "", "bar");
     barra.setAttribute("role", "listitem");
@@ -153,11 +152,54 @@ function renderizarGrafico() {
     trilho.append(texto("div", "", "bar-fill"), texto("div", numero.format(total), "bar-value"));
     barra.append(trilho, texto("span", dataCurta(iso), "bar-date"));
     barras.push(barra);
-    dia.setUTCDate(dia.getUTCDate() + 1);
   }
   porId("grafico").replaceChildren(...barras);
   const selecionado = semana.resumo.find((linha) => linha.destino_registrado === sentido);
   porId("contexto-grafico").textContent = selecionado ? direcao(selecionado) : traduzir("todosSentidos");
+}
+
+function diasDaSemana() {
+  const inicio = Date.parse(semana.inicio + "T00:00:00Z");
+  return Array.from({ length: 7 }, (_, dias) =>
+    new Date(inicio + dias * 86_400_000).toISOString().slice(0, 10));
+}
+
+function renderizarListaPublica() {
+  const rotas = semana.resumo.filter((linha) => !sentido || linha.destino_registrado === sentido);
+  const porDiaESentido = new Map(semana.dias.map((linha) => [
+    linha.dia + "|" + linha.destino_registrado, linha.quantidade,
+  ]));
+  const cabecalho = [traduzir("diaRegistro"), ...rotas.map((linha) => direcao(linha))];
+  if (rotas.length > 1) cabecalho.push(traduzir("total"));
+  porId("cabecalho-publico").replaceChildren(...cabecalho.map((valor) => {
+    const campo = texto("th", valor);
+    campo.scope = "col";
+    return campo;
+  }));
+
+  const totais = Array(cabecalho.length - 1).fill(0);
+  exportacaoPublica = [cabecalho];
+  const linhas = diasDaSemana().map((dia) => {
+    const quantidades = rotas.map((linha) =>
+      porDiaESentido.get(dia + "|" + linha.destino_registrado) || 0);
+    if (rotas.length > 1) quantidades.push(quantidades.reduce((total, qtd) => total + qtd, 0));
+    quantidades.forEach((qtd, indice) => { totais[indice] += qtd; });
+    exportacaoPublica.push([dia, ...quantidades]);
+    const linha = document.createElement("tr");
+    linha.append(texto("td", dataPeriodo(dia, true)),
+      ...quantidades.map((qtd) => texto("td", numero.format(qtd))));
+    return linha;
+  });
+  porId("linhas-publicas").replaceChildren(...linhas);
+  const rotuloTotal = texto("th", traduzir("total"));
+  rotuloTotal.scope = "row";
+  porId("totais-publicos").replaceChildren(rotuloTotal,
+    ...totais.map((qtd) => texto("th", numero.format(qtd))));
+}
+
+function renderizarTabela() {
+  if (publico) renderizarListaPublica();
+  else renderizarLista();
 }
 
 function colunas(item) {
@@ -234,18 +276,17 @@ function renderizarPeriodos() {
   if (semanas.has(atual)) controle.value = atual;
 }
 
-function baixarCsv() {
-  const cabecalho = ["waybill", "destinoRegistrado", "cdcChegada", "registroDesvio", "chegadaOutro"]
-    .map((chave) => traduzir(chave));
+function baixarCsv(linhas, nome) {
   const escapar = (valor) => {
-    const seguro = /^[=+\-@\t\r]/.test(valor) ? "'" + valor : valor;
+    const literal = String(valor);
+    const seguro = /^[=+\-@\t\r]/.test(literal) ? "'" + literal : literal;
     return '"' + seguro.replaceAll('"', '""') + '"';
   };
-  const csv = [cabecalho, ...filtrados.map(colunas)].map((linha) => linha.map(escapar).join(";")).join("\r\n");
+  const csv = linhas.map((linha) => linha.map(escapar).join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "desvios_cdc_" + semana.inicio + "_a_" + semana.fim + ".csv";
+  link.download = nome + "_" + semana.inicio + "_a_" + semana.fim + ".csv";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -266,6 +307,7 @@ function inicializar() {
   }
   for (const item of dados.dias ?? []) semanas.get(chave(item)).dias.push(item);
   porId("detalhes").hidden = publico;
+  porId("lista-publica").hidden = !publico;
   for (const dadosSemana of semanas.values()) {
     dadosSemana.resumo.sort((a, b) => a.destino_registrado.localeCompare(b.destino_registrado));
     dadosSemana.lista.sort((a, b) => b.primeira_chegada_ao_outro_cdc_em
@@ -281,7 +323,12 @@ function inicializar() {
   });
   porId("anterior").addEventListener("click", () => { pagina--; renderizarLista(); });
   porId("proxima").addEventListener("click", () => { pagina++; renderizarLista(); });
-  porId("csv").addEventListener("click", baixarCsv);
+  porId("csv").addEventListener("click", () => {
+    const cabecalho = ["waybill", "destinoRegistrado", "cdcChegada", "registroDesvio", "chegadaOutro"]
+      .map((chave) => traduzir(chave));
+    baixarCsv([cabecalho, ...filtrados.map(colunas)], "desvios_cdc");
+  });
+  porId("csv-publico").addEventListener("click", () => baixarCsv(exportacaoPublica, "desvios_cdc_por_dia"));
   selecionarSemana();
   porId("conteudo").hidden = false;
 }

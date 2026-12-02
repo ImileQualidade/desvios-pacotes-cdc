@@ -184,6 +184,10 @@ main { padding-block: 1.15rem 1.85rem; }
 .secondary:hover:not(:disabled) { background: var(--blue-pale); }
 .filters .btn { min-height: 2.65rem; }
 .scroll-table { overflow-x: auto; border: 1px solid var(--border); border-radius: .5rem; }
+.public-table { margin-top: .9rem; }
+.public-table tfoot { background: #f0f5fb; border-top: 1px solid var(--border); }
+.public-table th:not(:first-child), .public-table td:not(:first-child) { text-align: right; }
+.public-table td { font-variant-numeric: tabular-nums; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: .91rem; }
 thead { background: var(--blue-pale); color: var(--navy); }
 th, td { padding: .72rem .8rem; white-space: nowrap; }
