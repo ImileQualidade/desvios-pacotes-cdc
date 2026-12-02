@@ -145,7 +145,7 @@ main { padding-block: 1.15rem 1.85rem; }
 .details { scroll-margin-top: 1rem; }
 .filters {
   display: grid;
-  grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 1.5fr) auto;
+  grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 1.5fr);
   align-items: end;
   gap: .75rem;
   margin-block: 1rem;
@@ -186,6 +186,8 @@ main { padding-block: 1.15rem 1.85rem; }
 .secondary { color: var(--navy); border-color: #becee0; background: #fff; }
 .secondary:hover:not(:disabled) { background: var(--blue-pale); }
 .filters .btn { min-height: 2.65rem; }
+.list-status { margin-block: .65rem; color: var(--muted); font-size: .88rem; }
+.list-retry { margin-bottom: .65rem; }
 .scroll-table { overflow-x: auto; border: 1px solid var(--border); border-radius: .5rem; }
 .public-table { margin-top: .9rem; }
 .public-table tfoot { background: #f0f5fb; border-top: 1px solid var(--border); }

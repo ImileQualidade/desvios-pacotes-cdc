@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Acompanhe os pedidos destinados a CDC-SP e 1-SP2 que passaram por Guarulhos.">
   <title>Desvios de pacotes entre CDCs</title>
-  <link rel="stylesheet" href="painel.css">
-  <script src="dados.js" defer></script>
-  <script src="idiomas.js" defer></script>
-  <script src="painel.js" defer></script>
+  <link rel="stylesheet" href="painel.css?v=lista">
+  <script src="dados.js?v=lista" defer></script>
+  <script src="idiomas.js?v=lista" defer></script>
+  <script src="painel.js?v=lista" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -55,7 +55,7 @@
       <section class="panel" aria-labelledby="titulo-lista-publica">
         <div class="section-head">
           <h2 class="accent-title" id="titulo-lista-publica" data-i18n="tituloListaPublica">Lista de desvios por dia</h2>
-          <button type="button" class="btn primary" id="csv-publico" data-i18n="baixarCsv">Baixar CSV</button>
+          <button type="button" class="btn secondary" id="csv-publico" data-i18n="baixarCsv">CSV do resumo</button>
         </div>
         <div class="scroll-table public-table">
           <table>
@@ -63,6 +63,53 @@
             <tbody id="linhas-publicas"></tbody>
             <tfoot><tr id="totais-publicos"></tr></tfoot>
           </table>
+        </div>
+      </section>
+
+      <section class="panel details" aria-labelledby="titulo-detalhes">
+        <div class="section-head">
+          <h2 class="accent-title" id="titulo-detalhes" data-i18n="tituloDetalhes">Lista completa de pedidos</h2>
+          <button type="button" class="btn primary" id="csv-detalhes" data-i18n="csvDetalhes" disabled>CSV da lista completa</button>
+        </div>
+        <div class="filters">
+          <label class="field" for="filtro-status">
+            <span data-i18n="statusPedido">Status</span>
+            <select id="filtro-status" disabled>
+              <option value="" data-i18n="todosStatus">Todos os status</option>
+              <option value="corrigido" data-i18n="listaCorrigido">Desviado e corrigido</option>
+              <option value="sem_correcao" data-i18n="listaSemCorrecao">Desviado sem correção</option>
+              <option value="em_andamento" data-i18n="listaEmAndamento">Em andamento</option>
+            </select>
+          </label>
+          <label class="field" for="busca-waybill">
+            <span data-i18n="buscarWaybill">Buscar waybill</span>
+            <input id="busca-waybill" type="search" autocomplete="off" disabled>
+          </label>
+        </div>
+        <p class="list-status" id="status-lista" role="status" aria-live="polite"></p>
+        <button type="button" class="btn secondary list-retry" id="tentar-lista" data-i18n="tentarLista" hidden>Tentar novamente</button>
+        <div class="scroll-table" role="region" tabindex="0" aria-labelledby="titulo-detalhes">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="waybill">Waybill</th>
+                <th scope="col" data-i18n="destino">Destino registrado</th>
+                <th scope="col" data-i18n="statusPedido">Status</th>
+                <th scope="col" data-i18n="criadoEm">Criação do pedido</th>
+                <th scope="col" data-i18n="primeiraGu">Primeira chegada em GU</th>
+                <th scope="col" data-i18n="ultimaGu">Última chegada em GU</th>
+                <th scope="col" data-i18n="chegadaDestino">Chegada ao destino correto</th>
+              </tr>
+            </thead>
+            <tbody id="linhas-detalhes"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="paginacao-lista" aria-live="polite"></span>
+          <div class="controls">
+            <button type="button" class="btn secondary" id="anterior" data-i18n="anterior" disabled>Anterior</button>
+            <button type="button" class="btn secondary" id="proxima" data-i18n="proxima" disabled>Próxima</button>
+          </div>
         </div>
       </section>
 
