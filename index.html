@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare o CDC previsto e o CDC de chegada dos pacotes.">
+  <meta name="description" content="Acompanhe os pedidos destinados a CDC-SP e 1-SP2 que passaram por Guarulhos.">
   <title>Desvios de pacotes entre CDCs</title>
   <link rel="stylesheet" href="painel.css">
   <script src="dados.js" defer></script>
@@ -15,7 +15,7 @@
     <div class="wrap header-content">
       <div>
         <h1 data-i18n="titulo">Desvios de pacotes entre CDCs</h1>
-        <p data-i18n="descricao">Compare o destino registrado com o CDC de chegada.</p>
+        <p data-i18n="descricao">Destinos CDC-SP e 1-SP2 · chegada indevida em CDC-GU</p>
       </div>
       <button type="button" class="btn secondary language-button" id="idioma" lang="zh-CN">简体中文</button>
     </div>
@@ -23,11 +23,12 @@
 
   <main class="wrap">
     <p class="notice" id="status" role="status">Carregando dados do painel…</p>
+    <p class="notice error" id="qualidade" hidden></p>
 
     <div id="conteudo" hidden>
       <section class="week" aria-labelledby="titulo-semana">
         <div>
-          <h2 id="titulo-semana" data-i18n="tituloSemana">Semana de registro</h2>
+          <h2 id="titulo-semana" data-i18n="tituloSemana">Semana analisada</h2>
           <p data-i18n="descricaoSemana">Sete dias completos no horário de Brasília.</p>
         </div>
         <label class="field week-field" for="semana">
@@ -37,19 +38,21 @@
       </section>
 
       <section class="overview" aria-labelledby="titulo-resumo">
-        <h2 class="accent-title" id="titulo-resumo" data-i18n="tituloResumo">Desvios por sentido</h2>
+        <div class="section-head">
+          <h2 class="accent-title" id="titulo-resumo" data-i18n="tituloResumo">Indicadores da semana</h2>
+          <p class="chart-context" id="total-desvios"></p>
+        </div>
         <div class="cards" id="cartoes"></div>
       </section>
 
       <section class="panel chart-panel" aria-labelledby="titulo-grafico">
         <div class="section-head">
-          <h2 class="accent-title" id="titulo-grafico" data-i18n="tituloGrafico">Desvios por dia de registro</h2>
-          <span class="chart-context" id="contexto-grafico"></span>
+          <h2 class="accent-title" id="titulo-grafico" data-i18n="tituloGrafico">Desvios por dia de chegada em GU</h2>
         </div>
         <div class="chart" id="grafico" role="list" aria-label="Quantidade de desvios por dia"></div>
       </section>
 
-      <section class="panel" id="lista-publica" aria-labelledby="titulo-lista-publica" hidden>
+      <section class="panel" aria-labelledby="titulo-lista-publica">
         <div class="section-head">
           <h2 class="accent-title" id="titulo-lista-publica" data-i18n="tituloListaPublica">Lista de desvios por dia</h2>
           <button type="button" class="btn primary" id="csv-publico" data-i18n="baixarCsv">Baixar CSV</button>
@@ -63,51 +66,7 @@
         </div>
       </section>
 
-      <section class="panel details" id="detalhes" aria-labelledby="titulo-lista">
-        <div class="section-head">
-          <div>
-            <h2 class="accent-title" id="titulo-lista" data-i18n="tituloLista" tabindex="-1">Pacotes divergentes</h2>
-            <p data-i18n="descricaoLista">Waybills com chegada registrada no outro CDC.</p>
-          </div>
-          <button type="button" class="btn primary" id="csv" data-i18n="baixarCsv">Baixar CSV</button>
-        </div>
-
-        <div class="filters">
-          <label class="field" for="sentido">
-            <span data-i18n="sentidoDesvio">Sentido do desvio</span>
-            <select id="sentido"></select>
-          </label>
-          <label class="field" for="busca">
-            <span data-i18n="buscar">Buscar por waybill</span>
-            <input type="search" id="busca" placeholder="Digite o código do pacote" autocomplete="off">
-          </label>
-          <button type="button" class="btn secondary" id="limpar" data-i18n="limpar">Limpar filtros</button>
-        </div>
-
-        <div class="scroll-table">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col" data-i18n="waybill">Waybill</th>
-                <th scope="col" data-i18n="destinoRegistrado">Destino registrado</th>
-                <th scope="col" data-i18n="cdcChegada">CDC de chegada</th>
-                <th scope="col" data-i18n="registroDesvio">Registro do desvio</th>
-                <th scope="col" data-i18n="chegadaOutro">Chegada ao outro CDC</th>
-              </tr>
-            </thead>
-            <tbody id="linhas"></tbody>
-          </table>
-        </div>
-        <div class="pagination">
-          <p id="resultado" role="status"></p>
-          <div class="controls">
-            <button type="button" class="btn secondary" id="anterior" data-i18n="anterior">Anterior</button>
-            <span id="pagina"></span>
-            <button type="button" class="btn secondary" id="proxima" data-i18n="proxima">Próxima</button>
-          </div>
-        </div>
-      </section>
-      <p class="footnote" data-i18n="rodape">Cada waybill conta uma vez por destino na semana. O gráfico usa a data do primeiro registro do desvio.</p>
+      <p class="footnote" data-i18n="rodape">Cada pedido desviado conta uma vez na semana, pela primeira chegada em GU. A correção considera a chegada ao destino marcado depois do último desvio da semana.</p>
     </div>
   </main>
 </body>

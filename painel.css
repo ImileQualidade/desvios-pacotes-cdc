@@ -67,7 +67,7 @@ main { padding-block: 1.15rem 1.85rem; }
 .week-field select { background-color: #f6faff; color: var(--navy); border-color: #92b3d1; }
 .overview { margin-top: 1.35rem; }
 .accent-title { border-left: 4px solid var(--blue); padding-left: .68rem; }
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin-top: .85rem; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin-top: .85rem; }
 
 .card {
   display: grid;
@@ -82,9 +82,10 @@ main { padding-block: 1.15rem 1.85rem; }
   transition: background-color .12s, border-color .12s;
 }
 
-.card:hover, .card[aria-pressed="true"] { background: #f7fbff; border-color: #6e9cce; }
-.card[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #6e9cce; }
-.card-direction { color: var(--navy); font-size: 1.08rem; font-weight: 750; }
+.card-corrigidos { border-top: 3px solid var(--green); }
+.card-sem_correcao { border-top: 3px solid #ac5919; }
+.card-em_andamento { border-top: 3px solid var(--blue); }
+.card-direction { margin: 0; color: var(--navy); font-size: 1.08rem; font-weight: 750; }
 .card-metric { display: flex; align-items: baseline; flex-wrap: wrap; gap: .55rem; color: var(--muted); }
 .card-number { color: var(--blue-dark); font-size: clamp(2rem, 4vw, 2.7rem); font-weight: 780; letter-spacing: -.05em; line-height: 1; }
 .card-caption { font-size: .89rem; line-height: 1.5; color: var(--muted); }
@@ -130,8 +131,10 @@ main { padding-block: 1.15rem 1.85rem; }
 .bar-value {
   position: absolute;
   bottom: calc(var(--ratio) + .14rem);
+  left: 50%;
+  transform: translateX(-50%);
   text-align: center;
-  width: 100%;
+  width: max-content;
   font-size: .88rem;
   font-weight: 750;
   color: var(--blue-dark);
@@ -205,6 +208,7 @@ td.empty { padding: 1.4rem .9rem; text-align: center; color: var(--muted); font-
   .week { align-items: stretch; flex-direction: column; padding: .95rem; }
   .week-field { width: 100%; }
   .panel { padding: .9rem; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
   .card { padding: .87rem; }
   .card-caption { font-size: .875rem; }
   .filters { grid-template-columns: minmax(0, 1fr); }
@@ -220,4 +224,5 @@ td.empty { padding: 1.4rem .9rem; text-align: center; color: var(--muted); font-
   .card-metric { gap: .3rem; }
   .details .section-head { align-items: start; flex-direction: column; }
   .bar-date { font-size: .81rem; }
+  .bar-value { font-size: .72rem; }
 }
